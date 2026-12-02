@@ -398,6 +398,53 @@ h1 {
   background: #fff;
 }
 
+.study-schedule-field {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 12px;
+  border: 1px solid #dfe6ef;
+  border-radius: 10px;
+}
+
+.study-schedule-field legend {
+  color: #45546a;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.study-schedule-hint {
+  margin: 0;
+  color: #718096;
+  font-size: 0.78rem;
+}
+
+.study-day-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.study-day-options label {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid #dfe6ef;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.82rem;
+}
+
+.study-day-options input {
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+  accent-color: #315ed3;
+}
+
 .task-form input:focus-visible,
 .search-field input:focus-visible,
 .task-pages-input:focus-visible,
@@ -489,6 +536,79 @@ button:focus-visible {
   align-items: center;
   gap: 8px;
   margin-top: 12px;
+}
+
+.task-schedule-control {
+  position: relative;
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.task-schedule-button {
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid #bcd0c0;
+  border-radius: 9px;
+  color: #315b42;
+  background: #f3f8f3;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.task-schedule-button:hover {
+  border-color: #9db59e;
+  background: #e5efe5;
+}
+
+.task-schedule-picker {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 10;
+  display: grid;
+  width: 290px;
+  max-width: calc(100vw - 48px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid #cbd9ce;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(35 54 88 / 18%);
+}
+
+.task-schedule-picker[hidden] {
+  display: none;
+}
+
+.task-schedule-picker strong {
+  grid-column: 1 / -1;
+  color: #45546a;
+  font-size: 0.82rem;
+}
+
+.task-schedule-day {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #dfe6ef;
+  border-radius: 8px;
+  color: #45546a;
+  background: #fff;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.task-schedule-day input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #315ed3;
 }
 
 .task-pages-field {
@@ -705,6 +825,18 @@ button:focus-visible {
   font-weight: 700;
 }
 
+.task-study-schedule {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 9px;
+  border-radius: 8px;
+  color: #315b42;
+  background: #e5efe5;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
 .due-soon .task-due {
   color: #745800;
 }
@@ -782,6 +914,18 @@ button:focus-visible {
 @media (max-width: 520px) {
   body {
     padding: 16px 12px 116px;
+  }
+
+  .task-schedule-control {
+    width: 100%;
+  }
+
+  .task-schedule-picker {
+    width: min(290px, calc(100vw - 48px));
+  }
+
+  .study-day-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .app {

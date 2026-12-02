@@ -107,6 +107,10 @@ function loadTasks() {
     (task.studyStartedAt === undefined ||
       task.studyStartedAt === null ||
       (typeof task.studyStartedAt === "string" && !Number.isNaN(Date.parse(task.studyStartedAt)))) &&
+    (task.studyDays === undefined ||
+      task.studyDays === null ||
+      (Array.isArray(task.studyDays) &&
+        task.studyDays.every((day) => Number.isInteger(day) && day >= 0 && day <= 6))) &&
     (task.completedAt === undefined ||
       task.completedAt === null ||
       (typeof task.completedAt === "string" && !Number.isNaN(Date.parse(task.completedAt))));
@@ -135,6 +139,11 @@ function loadTasks() {
     if (task.difficulty === undefined) {
       shouldSaveLoadedTasks = true;
       normalizedTask.difficulty = null;
+    }
+
+    if (task.studyDays === undefined) {
+      shouldSaveLoadedTasks = true;
+      normalizedTask.studyDays = [];
     }
 
     if (task.studyDate !== getTodayKey()) {
@@ -483,6 +492,43 @@ function getTodayKey() {
   return `${today.getFullYear()}-${month}-${day}`;
 }
 
+function getStudyDays(task) {
+  if (Array.isArray(task.studyDays) && task.studyDays.length > 0) {
+    return task.studyDays;
+  }
+  return [];
+}
+
+function getScheduledDaysUntilDue(dueDate, studyDays) {
+  const [year, month, day] = dueDate.split("-").map(Number);
+  const due = new Date(year, month - 1, day);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (due < today) {
+    return 0;
+  }
+
+  let scheduledDays = 0;
+  const date = new Date(today);
+  while (date <= due) {
+    if (studyDays.length === 0 || studyDays.includes(date.getDay())) {
+      scheduledDays += 1;
+    }
+    date.setDate(date.getDate() + 1);
+  }
+  return scheduledDays;
+}
+
+function formatStudyDays(studyDays) {
+  if (studyDays.length === 0) {
+    return "Every day";
+  }
+  const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const sortedDays = [...new Set(studyDays)].sort((a, b) => a - b);
+  return sortedDays.map((day) => names[day]).join(", ");
+}
+
 function ensureStudyTimerIsToday(task) {
   const today = getTodayKey();
   if (task.studyDate === today) {
@@ -508,7 +554,8 @@ function getTaskTimeEstimate(task) {
     return { text: "Due date passed — no daily estimate", minutes: null };
   }
 
-  const daysToWork = Math.max(1, daysUntilDue);
+  const studyDays = getStudyDays(task);
+  const daysToWork = Math.max(1, getScheduledDaysUntilDue(task.dueDate, studyDays));
   const pagesPerDay = Math.ceil(task.pages / daysToWork);
   const minutesPerPage = { easy: 5, medium: 10, hard: 20 }[task.difficulty];
   const minutes = pagesPerDay * minutesPerPage;
@@ -643,7 +690,8 @@ function updateDailyGoal(task, dailyGoal) {
     return;
   }
 
-  const daysToWork = Math.max(1, daysUntilDue);
+  const studyDays = getStudyDays(task);
+  const daysToWork = Math.max(1, getScheduledDaysUntilDue(task.dueDate, studyDays));
   const pagesPerDay = Math.ceil(task.pages / daysToWork);
   dailyGoal.textContent = `Do ${pagesPerDay} page${pagesPerDay === 1 ? "" : "s"} per day`;
 }
@@ -742,6 +790,73 @@ function makeTaskElement(task) {
   dailyGoal.className = "task-daily-goal";
   updateDailyGoal(task, dailyGoal);
 
+  const schedule = document.createElement("span");
+  schedule.className = "task-study-schedule";
+  schedule.textContent = `Study days: ${formatStudyDays(getStudyDays(task))}`;
+
+  const scheduleControl = document.createElement("div");
+  scheduleControl.className = "task-schedule-control";
+
+  const scheduleButton = document.createElement("button");
+  scheduleButton.className = "task-schedule-button";
+  scheduleButton.type = "button";
+  scheduleButton.textContent = "Choose days to study (optional)";
+  scheduleButton.setAttribute("aria-expanded", "false");
+
+  const schedulePicker = document.createElement("div");
+  schedulePicker.className = "task-schedule-picker";
+  schedulePicker.hidden = true;
+  schedulePicker.setAttribute("aria-label", `Choose study days for ${task.title}`);
+
+  const scheduleLabel = document.createElement("strong");
+  scheduleLabel.textContent = "Study on";
+  schedulePicker.append(scheduleLabel);
+
+  const dayNames = [
+    ["1", "Mon"],
+    ["2", "Tue"],
+    ["3", "Wed"],
+    ["4", "Thu"],
+    ["5", "Fri"],
+    ["6", "Sat"],
+    ["0", "Sun"],
+  ];
+
+  dayNames.forEach(([value, label]) => {
+    const dayLabel = document.createElement("label");
+    dayLabel.className = "task-schedule-day";
+    const dayInput = document.createElement("input");
+    dayInput.type = "checkbox";
+    dayInput.value = value;
+    dayInput.checked = getStudyDays(task).includes(Number(value));
+    dayInput.setAttribute("aria-label", label);
+    dayInput.addEventListener("change", () => {
+      task.studyDays = [...schedulePicker.querySelectorAll('input[type="checkbox"]:checked')]
+        .map((input) => Number(input.value));
+      schedule.textContent = `Study days: ${formatStudyDays(task.studyDays)}`;
+      updateDailyGoal(task, dailyGoal);
+      updateTimeEstimate();
+      updateDailyTotal();
+      saveTasks();
+    });
+    dayLabel.append(dayInput, document.createTextNode(label));
+    schedulePicker.append(dayLabel);
+  });
+
+  scheduleButton.addEventListener("click", () => {
+    const isOpening = schedulePicker.hidden;
+    document.querySelectorAll(".task-schedule-picker").forEach((picker) => {
+      picker.hidden = true;
+    });
+    document.querySelectorAll(".task-schedule-button").forEach((button) => {
+      button.setAttribute("aria-expanded", "false");
+    });
+    schedulePicker.hidden = !isOpening;
+    scheduleButton.setAttribute("aria-expanded", String(isOpening));
+  });
+
+  scheduleControl.append(schedule, scheduleButton, schedulePicker);
+
   pagesInput.addEventListener("input", () => {
     const pages = pagesInput.value === "" ? null : Number(pagesInput.value);
     if (pages !== null && (!Number.isInteger(pages) || pages < 1)) {
@@ -834,7 +949,7 @@ function makeTaskElement(task) {
 
   const taskFooter = document.createElement("div");
   taskFooter.className = "task-footer";
-  taskFooter.append(pagesLabel, priority, dailyGoal, difficultyLabel);
+  taskFooter.append(pagesLabel, priority, dailyGoal, difficultyLabel, scheduleControl);
 
   item.append(mainRow, taskFooter);
   return item;
@@ -913,6 +1028,26 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !helpPanel.hidden) {
     setHelpVisible(false);
   }
+  if (event.key === "Escape") {
+    document.querySelectorAll(".task-schedule-picker").forEach((picker) => {
+      picker.hidden = true;
+    });
+    document.querySelectorAll(".task-schedule-button").forEach((button) => {
+      button.setAttribute("aria-expanded", "false");
+    });
+  }
+});
+
+document.addEventListener("click", (event) => {
+  if (event.target.closest(".task-schedule-control")) {
+    return;
+  }
+  document.querySelectorAll(".task-schedule-picker").forEach((picker) => {
+    picker.hidden = true;
+  });
+  document.querySelectorAll(".task-schedule-button").forEach((button) => {
+    button.setAttribute("aria-expanded", "false");
+  });
 });
 
 document.querySelector("#cancel-task-button").addEventListener("click", closeTaskForm);
@@ -968,6 +1103,7 @@ taskForm.addEventListener("submit", (event) => {
       studyDate: getTodayKey(),
       studyTimeMs: 0,
       studyStartedAt: null,
+      studyDays: [],
     });
   }
 
