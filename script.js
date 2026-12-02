@@ -18,6 +18,7 @@ const emptyState = document.querySelector("#empty-state");
 const statusMessage = document.querySelector("#status-message");
 const viewTitle = document.querySelector("#view-title");
 const addTaskButton = document.querySelector("#add-task-button");
+const addTaskHint = document.querySelector("#add-task-hint");
 const tasksCount = document.querySelector("#tasks-count");
 const completedCount = document.querySelector("#completed-count");
 const dailyTotalValue = document.querySelector("#daily-total-value");
@@ -31,6 +32,7 @@ const timerMessage = document.querySelector("#timer-message");
 const timerStartButton = document.querySelector("#timer-start-button");
 const timerPauseButton = document.querySelector("#timer-pause-button");
 const timerResetButton = document.querySelector("#timer-reset-button");
+const timerClearButton = document.querySelector("#timer-clear-button");
 const tabs = document.querySelectorAll(".tab");
 
 let currentView = "tasks";
@@ -384,6 +386,26 @@ function resetTimer() {
   timerState = {
     durationMs,
     remainingMs: durationMs,
+    endsAt: null,
+    running: false,
+    finished: false,
+  };
+  clearTimerMessage();
+  saveTimerState();
+  updateTimerDisplay();
+}
+
+function clearTimer() {
+  clearInterval(timerInterval);
+  timerHoursInput.value = "0";
+  timerMinutesInput.value = "0";
+  timerSecondsInput.value = "0";
+  timerHoursInput.setCustomValidity("");
+  timerMinutesInput.setCustomValidity("");
+  timerSecondsInput.setCustomValidity("");
+  timerState = {
+    durationMs: 0,
+    remainingMs: 0,
     endsAt: null,
     running: false,
     finished: false,
@@ -841,6 +863,7 @@ function renderTasks() {
   updateDailyTotal();
   viewTitle.textContent = isTimerView ? "Timer" : currentView === "completed" ? "Completed Work" : "Tasks";
   addTaskButton.hidden = currentView !== "tasks";
+  addTaskHint.hidden = currentView !== "tasks";
 
   tabs.forEach((tab) => {
     const isActive = tab.dataset.view === currentView;
@@ -906,6 +929,7 @@ timerSecondsInput.addEventListener("input", updateTimerDuration);
 timerStartButton.addEventListener("click", startTimer);
 timerPauseButton.addEventListener("click", pauseTimer);
 timerResetButton.addEventListener("click", resetTimer);
+timerClearButton.addEventListener("click", clearTimer);
 
 taskForm.addEventListener("submit", (event) => {
   event.preventDefault();

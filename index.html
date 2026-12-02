@@ -58,10 +58,13 @@
           <h1 id="view-title">Tasks</h1>
         </div>
       </div>
-      <button class="add-button" id="add-task-button" type="button" aria-label="Add a task">
-        <span class="plus" aria-hidden="true">+</span>
-        <span>Add task</span>
-      </button>
+      <div class="add-task-controls">
+        <button class="add-button" id="add-task-button" type="button" aria-label="Add a task">
+          <span class="plus" aria-hidden="true">+</span>
+          <span>Add task</span>
+        </button>
+        <p class="add-task-hint" id="add-task-hint">Choose this to enter a task name and due date.</p>
+      </div>
     </header>
 
     <section class="help-panel" id="help-panel" aria-labelledby="help-title" hidden>
@@ -75,7 +78,7 @@
         <li>Enter the total pages and choose <strong>Easy</strong>, <strong>Medium</strong>, or <strong>Hard</strong> to see the estimated time for each day's pages.</li>
         <li>Select <strong>Start today's timer</strong> while working, then stop it when you finish today's pages.</li>
         <li>Use the search box to find tasks. Tasks due within 3 days are yellow; overdue tasks are red.</li>
-        <li>Completed tasks are removed after 5 hours. The <strong>Timer</strong> tab has a separate countdown you can set, pause, and reset.</li>
+        <li>Completed tasks are removed after 5 hours. The <strong>Timer</strong> tab has a separate countdown you can set, pause, reset, or clear.</li>
       </ul>
     </section>
 
@@ -93,7 +96,8 @@
 
     <label class="search-field" for="task-search">
       <span>Search tasks</span>
-      <input id="task-search" type="search" placeholder="Type a task name">
+      <input id="task-search" type="search" placeholder="Search for tasks here. To add one, use the Add task button.">
+      <span class="search-hint">Type part of a task name to find it.</span>
     </label>
 
     <form class="task-form" id="task-form" hidden>
@@ -131,7 +135,10 @@
       <div class="timer-actions">
         <button class="button button-primary" id="timer-start-button" type="button">Start</button>
         <button class="button button-quiet" id="timer-pause-button" type="button">Pause</button>
-        <button class="button button-quiet" id="timer-reset-button" type="button">Reset</button>
+        <div class="timer-reset-actions">
+          <button class="button button-quiet" id="timer-reset-button" type="button">Reset</button>
+          <button class="button button-quiet" id="timer-clear-button" type="button">Clear</button>
+        </div>
       </div>
     </section>
 

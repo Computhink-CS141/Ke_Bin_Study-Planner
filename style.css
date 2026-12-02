@@ -159,6 +159,25 @@ h1 {
   transition: background 150ms ease, transform 150ms ease;
 }
 
+.add-task-controls {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.add-task-hint,
+.search-hint {
+  margin: 0;
+  color: #637083;
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.add-task-hint {
+  max-width: 190px;
+  text-align: right;
+}
+
 .add-button[hidden] {
   display: none;
 }
@@ -328,6 +347,11 @@ h1 {
   justify-content: center;
   gap: 10px;
   margin-top: 18px;
+}
+
+.timer-reset-actions {
+  display: flex;
+  gap: 10px;
 }
 
 .timer-actions button:disabled {
